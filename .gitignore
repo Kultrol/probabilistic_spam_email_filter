@@ -12,7 +12,9 @@ dist/
 .env.*
 .DS_Store
 
-# Keep raw mail and generated outputs local.
+# Track the bundled Enron-Spam archive and the fictional example.
 /data/*
 !/data/example.csv
+!/data/enron_spam_data.zip
+!/data/LICENSE.enron-spam.txt
 /artifacts/

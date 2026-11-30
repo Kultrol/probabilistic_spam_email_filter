@@ -1,0 +1,18 @@
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+build/
+dist/
+*.egg-info/
+.env
+.env.*
+.DS_Store
+
+# Keep raw mail and generated outputs local.
+/data/*
+!/data/example.csv
+/artifacts/

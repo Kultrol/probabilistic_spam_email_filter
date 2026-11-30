@@ -20,9 +20,20 @@ For Experiment A (§10.2), removing 3,222 exact subject–body duplicates from 3
 
 The baseline’s precision is undefined because it never predicted spam. Its zero false positives came at the cost of delivering every spam message. For Naive Bayes, the 1.10% false-positive rate means that roughly 11 out of every 1,000 legitimate emails in this test were sent to spam. Whether that trade-off is acceptable depends on the cost of losing a legitimate message compared with delivering junk.
 
-## What the errors reveal about our assumptions
+## What does word independence leave out? (§§4, 7)
 
-**Repeated and related words can make a score too certain (§§4, 7).** The model adds a word’s weight every time it appears. A promotion that repeats the same offer in its subject, body and footer can therefore supply several pieces of what is effectively the same evidence. On 5,931 test messages, the model assigned at least 99% probability to its chosen label. Summing the model’s individual probabilities of being wrong gives **0.34 expected mistakes** in that group. We observed **36**. The scores overstated certainty on this holdout. Correlated words are one plausible contributor. This comparison alone cannot identify the cause of an individual error.
+The independence assumption applies **within each class**. Imagine we already know that an email is spam. The model still uses the same probability for the next word being `card` whether the preceding word was `credit` or anything else. We can check that assumption directly by counting neighboring words in the Enron training emails.
+
+| Training class | How often was the next word `card` across all adjacent pairs? | How often was the next word `card` immediately after `credit`? |
+| --- | ---: | ---: |
+| Spam | 572 / 2,263,849 (0.025%) | 156 / 840 (18.57%) |
+| Ham | 221 / 3,164,631 (0.007%) | 76 / 3,131 (2.43%) |
+
+Each pair comes from two adjacent tokens in the same preprocessed email. In both classes, seeing `credit` changes what we should expect next. The size of that change also differs by class. Our classifier gives `credit` and `card` their individual weights wherever they occur. It has no separate weight for the phrase `credit card`. It can therefore miss evidence carried by a phrase, or count related clues several times when they all point to the same conclusion.
+
+A promotion that repeats the same offer in its subject, body and footer illustrates the second possibility. On 5,931 test messages, the model assigned at least 99% probability to its chosen label. Summing the model’s individual probabilities of being wrong gives **0.34 expected mistakes** in that group. We observed **36**. Dependence is one possible explanation for that gap. To test whether modeling phrases helps, we could train a second classifier that also counts adjacent word pairs. On the same validation emails, do its probability estimates better match observed outcomes? Does it flag fewer legitimate messages at the same spam recall?
+
+## What else can we learn from the errors?
 
 **Familiar words can still convey unfamiliar meanings (§§2, 9.3).** Every test email had at least one recognized word. Mean word coverage was 97.63% overall, 97.67% for correct predictions and 94.94% for mistakes. Even the errors usually contained familiar words. Consider “the supplier paid the customer” and “the customer paid the supplier.” Both produce the same counts even though they reverse who paid whom. The model also pools subject and body text, so a word in a quoted reply has the same weight as that word in the subject. Lower coverage among errors is a clue worth investigating, alongside the context these counts discard.
 

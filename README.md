@@ -11,10 +11,15 @@ these commands from the repository root. The project defaults to Python 3.14.
 
 ```sh
 uv sync --locked
+uv run main.py
 uv run spam-filter --help
 uv run spam-filter inspect-data data/example.csv
 uv run spam-filter tokens --subject "FREE offer?" --body "Free meeting today."
 ```
+
+Start with [main.py](main.py) for a step-by-step guide to §§8–10 of the report.
+Its preview loads Enron-Spam and tokenizes the worked example. The commented
+calls show where the remaining functions fit as you implement them.
 
 The example CSV contains the five fictional training emails from the report.
 The data command accepts `subject,body,label` or the Enron-Spam CSV columns

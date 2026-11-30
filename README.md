@@ -31,6 +31,20 @@ the fitted classifier scores an email.
 Store local datasets under `data/` and generated models and results under
 `artifacts/`. Git ignores those paths except for the fictional example CSV.
 
+## Enron-Spam dataset
+
+For the historical experiment, use the CSV from the
+[pinned Enron-Spam archive](https://github.com/MWiechmann/enron_spam_data/blob/e73c300263040f84b954e969ac06821c31cff47a/enron_spam_data.zip).
+Download the ZIP, extract `enron_spam_data.csv` into `data/`, then check the
+33,716 raw records with the CLI.
+
+```sh
+uv run spam-filter inspect-data data/enron_spam_data.csv
+```
+
+The original CSV SHA-256 is
+`009c86359b5bd6ec142a9b9ca85075ec864fd8c7c1c378c9a430e9427d0f7d57`.
+
 ## Development
 
 ```sh
@@ -43,6 +57,17 @@ The CLI uses Typer and Rich, CSV loading uses pandas, and record validation
 uses Pydantic. NumPy and SciPy are available for the split and numerical model.
 
 ## Implementation roadmap
+
+The remaining pipeline functions have typed signatures and docstrings. Each
+raises `NotImplementedError` until its implementation is ready.
+
+| Module | Functions to implement |
+| --- | --- |
+| `data.py` | Deduplicate emails, make a stratified split, and save or load its record indices. |
+| `preprocessing.py` | Select body parsing per email and count in-vocabulary tokens. |
+| `model.py` | Pool training counts, build the vocabulary, fit and score the model, and save or load its parameters. |
+| `evaluation.py` | Calculate metrics, compare against the majority baseline, and summarize vocabulary coverage. |
+| `experiments.py` | Run the historical holdout and separately labeled contemporary evaluation. |
 
 1. **Prepare data (§9.1).** Record the dataset revision and cleaning counts.
    Deduplicate subject–body pairs and document conflicting labels. Use a seeded,

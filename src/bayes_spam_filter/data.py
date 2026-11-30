@@ -1,9 +1,26 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 from pydantic import ValidationError
 
 from bayes_spam_filter.records import LabeledEmail
+
+
+@dataclass(frozen=True)
+class DeduplicationResult:
+    kept_indices: tuple[int, ...]
+    duplicate_rows_removed: int
+    conflicting_rows_removed: int
+
+
+@dataclass(frozen=True)
+class DatasetSplit:
+    train_indices: tuple[int, ...]
+    test_indices: tuple[int, ...]
+    seed: int
+    test_fraction: float
 
 
 def load_labeled_csv(path: Path) -> list[LabeledEmail]:
@@ -32,3 +49,29 @@ def load_labeled_csv(path: Path) -> list[LabeledEmail]:
             ) from exc
         records.append(record)
     return records
+
+
+def deduplicate_emails(records: Sequence[LabeledEmail]) -> DeduplicationResult:
+    """Keep the first exact subject–body match and exclude every conflicting group."""
+    raise NotImplementedError
+
+
+def stratified_split(
+    records: Sequence[LabeledEmail],
+    *,
+    eligible_indices: Sequence[int],
+    test_fraction: float = 0.2,
+    seed: int = 42,
+) -> DatasetSplit:
+    """Split eligible records by label and return indices into the input sequence."""
+    raise NotImplementedError
+
+
+def save_split(split: DatasetSplit, path: Path, *, dataset_sha256: str) -> None:
+    """Write the split as JSON with the source dataset checksum."""
+    raise NotImplementedError
+
+
+def load_split(path: Path, *, dataset_sha256: str) -> DatasetSplit:
+    """Read the saved split and verify it belongs to the supplied dataset."""
+    raise NotImplementedError

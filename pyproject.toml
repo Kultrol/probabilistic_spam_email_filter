@@ -1,0 +1,27 @@
+[project]
+name = "bayes-spam-filter"
+version = "0.1.0"
+description = "A from-scratch multinomial Naive Bayes email classification project."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy",
+    "pandas>=2.2",
+    "pydantic>=2",
+    "rich",
+    "scipy",
+    "typer>=0.16",
+]
+
+[project.scripts]
+spam-filter = "bayes_spam_filter.cli:app"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.13"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py314"

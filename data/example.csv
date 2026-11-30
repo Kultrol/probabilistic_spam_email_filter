@@ -1,0 +1,6 @@
+subject,body,label
+Free!,Free offer,spam
+Offer,Free offer,spam
+Meeting,Report,ham
+Report,Meeting report,ham
+Meeting,Free meeting,ham

@@ -2,12 +2,16 @@
 
 from pathlib import Path
 
+from rich.console import Console
+from rich.traceback import install
+
 from bayes_spam_filter.data import load_labeled_csv
 from bayes_spam_filter.preprocessing import tokenize
 from bayes_spam_filter.records import Email
 
 
 def main() -> None:
+    console = Console()
     project_root = Path(__file__).resolve().parent
 
     # 1. Load the labeled dataset (§9.1).
@@ -16,7 +20,7 @@ def main() -> None:
     # Verify the input checksum against the README and count fully empty emails.
     dataset_path = project_root / "data" / "enron_spam_data.zip"
     records = load_labeled_csv(dataset_path)
-    print(f"Loaded {len(records):,} labeled Enron-Spam emails.")
+    console.print(f"Loaded {len(records):,} labeled Enron-Spam emails.")
 
     # 2. Deduplicate and partition the data (§9.1).
     # Group identical subject–body pairs before splitting. Keep one copy of
@@ -53,7 +57,7 @@ def main() -> None:
     # compares z with log(tau / (1 - tau)). A tie is spam, and tau = 0.5 gives a
     # log-odds threshold of zero.
     example_email = Email(subject="FREE offer?", body="Free meeting today.")
-    print(f"§8.4 token preview: {' '.join(tokenize(example_email))}")
+    console.print(f"§8.4 token preview: {' '.join(tokenize(example_email))}")
     # Fit a separate model on the five fictional emails to reproduce §8.
     # In that vocabulary, "today" is unknown, so the count vector is (2, 1, 1, 0)
     # in the order (free, meeting, offer, report). Expect spam with probability
@@ -84,4 +88,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    install(console=Console(stderr=True), show_locals=False)
     main()
